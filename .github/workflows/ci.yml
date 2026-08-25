@@ -1,0 +1,40 @@
+name: CI
+
+# Lint + validate on every PR. Fast checks only — no cloud credentials needed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lint tools
+        run: pip install ruff
+      - name: Ruff (lint + format check)
+        run: |
+          ruff check .
+          ruff format --check .
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+      - name: Terraform fmt (all roots + modules)
+        run: terraform fmt -check -recursive
+      - name: Terraform validate (each recipe root)
+        run: |
+          # Validate every recipe infra root that has Terraform files.
+          find recipes -type f -name '*.tf' -exec dirname {} \; | sort -u | while read -r dir; do
+            echo "== validating $dir =="
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+          done

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Environment / secrets
+.env
+.env.local
+*.local
+
+# Teams app package build output
+*.zip
+manifest/build/
+
+# IaC
+.terraform/
+*.tfstate
+*.tfstate.*
+cdk.out/
+.aws-sam/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
